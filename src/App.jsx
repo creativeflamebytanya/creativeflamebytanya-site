@@ -55,6 +55,15 @@ export default function App() {
   const [debouncedQuery, setDebouncedQuery] = useState('');
   const [openNoteId, setOpenNoteId] = useState(null);
   const [copied, setCopied] = useState(false);
+  const [showDock, setShowDock] = useState(false);
+
+  // Show floating dock after scrolling down or inside a category/search/brands view
+  useEffect(() => {
+    const onScroll = () => setShowDock(window.scrollY > 140);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   // Sync with Google Sheet if GOOGLE_SHEET_CSV_URL is configured
   useEffect(() => {
@@ -215,37 +224,40 @@ export default function App() {
       </div>
 
       <main className="app-shell">
-        <button
-          type="button"
-          className={`corner-brands-link ${showBrands ? 'active' : ''}`}
-          onClick={openBrandsSection}
-          aria-label="For Brands — Collaborations"
-        >
-          For Brands
-        </button>
-
         {/* Hero Bento Grid */}
         <section className="hero-bento">
           <div className="glass-card profile-card">
-            <div className="avatar-wrap">
-              <div className="avatar-ring" />
-              <img
-                src={BRAND.avatarUrl}
-                alt={BRAND.displayName}
-                className="avatar-img"
-              />
-              <MandalaLogo size={32} className="avatar-emblem" />
-            </div>
-            <h1 className="brand-title">{BRAND.displayName}</h1>
-            <a
-              href={BRAND.links.instagram}
-              target="_blank"
-              rel="noreferrer"
-              className="brand-handle"
+            <button
+              type="button"
+              className={`corner-brands-link ${showBrands ? 'active' : ''}`}
+              onClick={openBrandsSection}
+              aria-label="For Brands — Collaborations"
             >
-              {BRAND.handle}
-            </a>
-            <p className="brand-tagline">{BRAND.tagline}</p>
+              For Brands
+            </button>
+            <div className="profile-head">
+              <div className="avatar-wrap">
+                <div className="avatar-ring" />
+                <img
+                  src={BRAND.avatarUrl}
+                  alt={BRAND.displayName}
+                  className="avatar-img"
+                />
+                <MandalaLogo size={26} className="avatar-emblem" />
+              </div>
+              <div className="profile-text">
+                <h1 className="brand-title">{BRAND.displayName}</h1>
+                <a
+                  href={BRAND.links.instagram}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="brand-handle"
+                >
+                  {BRAND.handle}
+                </a>
+                <p className="brand-tagline">{BRAND.tagline}</p>
+              </div>
+            </div>
           </div>
 
           <div className="social-stack">
@@ -268,10 +280,10 @@ export default function App() {
               className="social-pill social-amazon"
             >
               <span className="social-pill-left">
-                <ShoppingBag size={18} />
-                Amazon Storefront
+                <ShoppingBag size={17} />
+                Amazon Shop
               </span>
-              <ArrowUpRight size={17} />
+              <ArrowUpRight size={16} />
             </a>
             <a
               href={BRAND.links.youtube}
@@ -280,10 +292,10 @@ export default function App() {
               className="social-pill social-youtube"
             >
               <span className="social-pill-left">
-                <Youtube size={18} />
-                YouTube Tutorials
+                <Youtube size={17} />
+                YouTube
               </span>
-              <ArrowUpRight size={17} />
+              <ArrowUpRight size={16} />
             </a>
             <a
               href={BRAND.links.website}
@@ -292,10 +304,10 @@ export default function App() {
               className="social-pill social-website"
             >
               <span className="social-pill-left">
-                <Globe size={18} />
-                creativeflamebytanya.com
+                <Globe size={17} />
+                Website
               </span>
-              <ArrowUpRight size={17} />
+              <ArrowUpRight size={16} />
             </a>
           </div>
 
@@ -323,10 +335,10 @@ export default function App() {
           <div className="sync-badge" title="Connect a published Google Sheet CSV URL in src/config.js for instant updates">
             <span className={`sync-dot ${syncStatus === 'live' ? 'live' : ''}`} />
             {syncStatus === 'live'
-              ? `Live Sheet · ${products.length} picks`
+              ? `${products.length} live`
               : syncStatus === 'syncing'
-                ? 'Syncing sheet…'
-                : `${products.length} studio picks`}
+                ? 'Syncing…'
+                : `${products.length} picks`}
           </div>
         </div>
 
@@ -646,8 +658,12 @@ export default function App() {
         </footer>
       </main>
 
-      {/* Floating Bottom Category Dock */}
-      <nav className="bottom-dock-wrap" aria-label="Quick category navigation">
+      {/* Floating Bottom Category Dock (appears on scroll or sub-views, matching reference) */}
+      <nav
+        className={`bottom-dock-wrap ${showDock || showProducts || showBrands ? 'visible' : ''}`}
+        aria-label="Quick category navigation"
+        aria-hidden={!(showDock || showProducts || showBrands)}
+      >
         <div className="bottom-dock">
           <button
             type="button"
