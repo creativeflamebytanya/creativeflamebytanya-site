@@ -10,7 +10,8 @@
 // website automatically — no coding or redeploy needed!
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const GOOGLE_SHEET_CSV_URL = '';
+export const GOOGLE_SHEET_CSV_URL =
+  'https://docs.google.com/spreadsheets/d/e/2PACX-1vTNvDHL-AsDhzmbpNxXb3Oi6ok1PfXPI-m1qrgx3rodDnT-3aQOu_KykPTU2wrdHdYe31oOcJ0fml6y/pub?output=csv';
 
 export const BRAND = {
   displayName: 'Creative Flame by Tanya',
